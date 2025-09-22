@@ -1,5 +1,15 @@
 // DOM Content Loaded
 document.addEventListener('DOMContentLoaded', function() {
+    // Initialize AOS
+    if (typeof AOS !== 'undefined') {
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            mirror: false
+        });
+    }
+    
     // Initialize EmailJS
     initEmailJS();
     
@@ -13,7 +23,6 @@ document.addEventListener('DOMContentLoaded', function() {
     initCounters();
     initTypingEffect();
     initTestimonialsCarousel();
-    initScrollAnimations();
 });
 
 // Initialize EmailJS
@@ -82,41 +91,44 @@ function initParallax() {
 
 // Scroll animations
 function initScrollAnimations() {
-    // Intersection Observer for fade-in animations
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('aos-animate');
+    // Only run if AOS is not available
+    if (typeof AOS === 'undefined') {
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('aos-animate');
+                }
+            });
+        }, observerOptions);
+        
+        // Observe all elements with data-aos attribute
+        document.querySelectorAll('[data-aos]').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // Add initial styles for AOS elements
+        document.querySelectorAll('[data-aos]').forEach(el => {
+            const delay = el.dataset.aosDelay || 0;
+            el.style.transitionDelay = `${delay}ms`;
+            
+            if (el.dataset.aos === 'fade-up') {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+            } else if (el.dataset.aos === 'fade-right') {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(-30px)';
+            } else if (el.dataset.aos === 'fade-left') {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(30px)';
             }
         });
-    }, observerOptions);
-    
-    // Observe all elements with data-aos attribute
-    document.querySelectorAll('[data-aos]').forEach(el => {
-        observer.observe(el);
-    });
-    
-    // Add initial styles for AOS elements
-    document.querySelectorAll('[data-aos]').forEach(el => {
-        const delay = el.dataset.aosDelay || 0;
-        el.style.transitionDelay = `${delay}ms`;
-        
-        if (el.dataset.aos === 'fade-up') {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(30px)';
-        } else if (el.dataset.aos === 'fade-right') {
-            el.style.opacity = '0';
-            el.style.transform = 'translateX(-30px)';
-        } else if (el.dataset.aos === 'fade-left') {
-            el.style.opacity = '0';
-            el.style.transform = 'translateX(30px)';
-        }
-    });
+    }
 }
 
 // Scroll to top functionality
